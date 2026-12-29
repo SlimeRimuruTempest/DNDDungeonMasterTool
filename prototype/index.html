@@ -1,0 +1,806 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DND 地下城主工具 · 新战役测试页</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="backdrop" aria-hidden="true"></div>
+
+  <!-- 左侧栏：只保留首页、创建战役、底部账号管理；中间留空给未来模块 -->
+  <aside class="rail" aria-label="主导航">
+    <div class="rail-top">
+      <button class="rail-btn active" id="navHome" type="button" title="回到首页" aria-label="回到首页">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 10.8 12 4l8 6.8v7.7a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5v-7.7Z"/>
+          <path d="M9.2 20V13h5.6v7"/>
+        </svg>
+      </button>
+      <button class="rail-btn rail-btn-accent" id="navCreate" type="button" title="创建战役" aria-label="创建战役">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3 4.7 7.2v9.6L12 21l7.3-4.2V7.2L12 3Z"/>
+          <path d="M12 7.2 8.4 9.3v4.1L12 15.5l3.6-2.1V9.3L12 7.2Z" opacity=".55"/>
+          <path d="M17.7 15.5v4.2M15.6 17.6h4.2"/>
+        </svg>
+      </button>
+      <button class="rail-btn" id="navRules" type="button" title="资料库" aria-label="资料库">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 4.5h10.5a2 2 0 0 1 2 2V20H7a2 2 0 0 1-2-2z"/><path d="M5 17.5h12.5"/><path d="M8.5 8.5h6M8.5 12h4.5"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- 预留拓展空间：未来模块图标可添加到 .rail-extension 中 -->
+    <div class="rail-extension" data-extension-slot="future-modules" aria-hidden="true"></div>
+
+    <div class="rail-bottom">
+      <button class="avatar-btn" id="accountBtn" type="button" title="账号管理" aria-label="账号管理">
+        <span id="avatarInitial">巡</span><i class="online-dot" aria-hidden="true"></i>
+      </button>
+    </div>
+  </aside>
+
+  <div class="top-right-status" aria-label="当前时间">
+    <span class="role-badge" id="roleBadge">DM 端</span>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="8.5"/><path d="M12 7.8v4.5l3 1.8"/>
+    </svg>
+    <span id="clockText">16:23</span>
+  </div>
+
+  <main id="app">
+    <!-- 首页 -->
+    <section class="view home-view" id="homeView" aria-label="首页">
+      <div class="home-center">
+        <h1 class="home-title" id="homeTitle">开启一场冒险！</h1>
+        <div class="home-actions">
+          <button class="action-pill" id="newCampaignBtn" type="button">
+            <span class="action-pill-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3 4.7 7.2v9.6L12 21l7.3-4.2V7.2L12 3Z"/>
+                <path d="M12 7.2 8.4 9.3v4.1L12 15.5l3.6-2.1V9.3L12 7.2Z" opacity=".55"/>
+                <path d="M17.7 15.5v4.2M15.6 17.6h4.2"/>
+              </svg>
+            </span>
+            新战役
+          </button>
+        </div>
+        <p class="pl-home-empty" id="plHomeEmpty" hidden>还没有可查看的战役，请让 DM 先创建战役。</p>
+        <div class="recent-campaigns" id="recentCampaigns" hidden>
+          <div class="recent-grid" id="recentGrid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 创建战役 -->
+    <section class="view create-view" id="createView" aria-label="创建战役" hidden>
+      <div class="wizard-panel">
+        <div class="wizard-topbar">
+          <div class="wizard-progress" aria-label="创建进度">
+            <span id="progress1" class="active"></span>
+            <span id="progress2"></span>
+            <span id="progress3"></span>
+          </div>
+          <button class="icon-close" id="closeCreate" type="button" title="关闭并返回首页" aria-label="关闭并返回首页">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+              <path d="m6 6 12 12M18 6 6 18"/>
+            </svg>
+          </button>
+        </div>
+
+        <p class="wizard-kicker">创建战役</p>
+        <h2 class="wizard-title" id="wizardTitle">为这场战役命名</h2>
+        <p class="wizard-sub" id="wizardSub">先给它一个名字，后续可以随时修改。</p>
+
+        <div class="step-panel active" id="step1" data-step="1">
+          <label class="field-label" for="campaignName">战役名称</label>
+          <input class="field-input" id="campaignName" type="text" maxlength="60" placeholder="例如：龙渊阁纪事" autocomplete="off" />
+          <p class="field-hint">名称必填，最多 60 个字符。</p>
+          <div class="form-error" id="nameError">请先填写战役名称。</div>
+        </div>
+
+        <div class="step-panel" id="step2" data-step="2">
+          <span class="field-label">选择规则版本</span>
+          <div class="rule-list" role="radiogroup" aria-label="规则版本">
+            <button class="rule-option" type="button" data-rules="dnd5e-2014" role="radio" aria-checked="false">
+              <span class="rule-option-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 3 4.7 7.2v9.6L12 21l7.3-4.2V7.2L12 3Z"/>
+                  <circle cx="12" cy="12" r="2.2"/>
+                </svg>
+              </span>
+              <span class="rule-option-body">
+                <span class="rule-option-title">D&amp;D 5E 2014</span>
+                <span class="rule-option-desc">2014 版 D&amp;D 第五版规则，经典五版体系。</span>
+              </span>
+              <span class="rule-check" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+              </span>
+            </button>
+
+            <button class="rule-option" type="button" data-rules="dnd5e-2024" role="radio" aria-checked="false">
+              <span class="rule-option-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 3 4.7 7.2v9.6L12 21l7.3-4.2V7.2L12 3Z"/>
+                  <path d="M8.5 12h7M12 8.5v7"/>
+                </svg>
+              </span>
+              <span class="rule-option-body">
+                <span class="rule-option-title">D&amp;D 5E 2024（5R）</span>
+                <span class="rule-option-desc">2024 修订版 D&amp;D 第五版规则，也称作 5R。</span>
+              </span>
+              <span class="rule-check" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+              </span>
+            </button>
+          </div>
+          <p class="field-hint">当前仅提供以上两个规则版本。</p>
+          <div class="form-error" id="rulesError">请选择一个规则版本。</div>
+        </div>
+
+        <div class="step-panel" id="step3" data-step="3">
+          <label class="field-label" for="campaignBackground">背景故事</label>
+          <textarea class="field-input" id="campaignBackground" maxlength="2000" placeholder="描述这场战役的世界、主要冲突和故事开端……"></textarea>
+          <p class="field-hint">可以稍后补充，创建后仍可编辑。最多 2000 字。</p>
+        </div>
+
+        <div class="wizard-footer">
+          <button class="btn-ghost" id="backBtn" type="button" hidden>返回</button>
+          <button class="btn-primary" id="nextBtn" type="button">下一步</button>
+        </div>
+      </div>
+
+      <div class="preview-panel" aria-label="战役主页实时预览">
+        <div class="preview-content">
+          <div class="preview-eyebrow">实时预览 · 战役主页</div>
+          <div class="preview-title placeholder" id="previewTitle">你的战役名称</div>
+          <div class="preview-rules" id="previewRules">尚未选择规则版本</div>
+          <div class="preview-stats">
+            <div class="preview-stat">会话 · 未来</div>
+            <div class="preview-stat">角色 · 未来</div>
+            <div class="preview-stat">笔记 · 未来</div>
+          </div>
+          <div class="preview-story-wrap">
+            <div class="preview-story-label">背景故事</div>
+            <p class="preview-story placeholder" id="previewStory">背景故事会显示在这里……</p>
+          </div>
+          <div class="preview-placeholders" aria-hidden="true">
+            <div class="preview-card">角色</div>
+            <div class="preview-card">会话</div>
+            <div class="preview-card">笔记</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 创建完成后的战役卡片页 -->
+    <section class="view detail-view" id="detailView" aria-label="已创建的战役" hidden>
+      <div class="detail-head">
+        <div>
+          <div class="detail-kicker">战役已创建 · 测试预览</div>
+          <h1 class="detail-heading">已创建的战役</h1>
+        </div>
+        <div class="detail-head-actions">
+          <div class="detail-filter" role="tablist" aria-label="战役筛选">
+            <button class="detail-filter-btn active" id="campaignFilterActive" type="button">进行中</button>
+            <button class="detail-filter-btn" id="campaignFilterArchived" type="button">已归档</button>
+          </div>
+          <button class="detail-back" id="exportBackupBtn" type="button">导出备份</button>
+          <button class="detail-back" id="importBackupBtn" type="button">导入备份</button>
+          <input type="file" id="importBackupInput" accept="application/json,.json" hidden />
+          <button class="detail-back" id="detailBackHome" type="button">返回首页</button>
+          <button class="btn-primary detail-new" id="detailCreateAnother" type="button">再创建一个战役</button>
+        </div>
+      </div>
+      <div class="detail-scroll">
+        <div class="campaign-grid" id="campaignGrid" aria-label="已创建的战役列表"></div>
+        <p class="detail-empty" id="detailEmpty" hidden>还没有战役。点击「再创建一个战役」开始。</p>
+      </div>
+    </section>
+
+    <!-- 跑团主界面 -->
+    <section class="view campaign-view" id="campaignView" aria-label="战役主界面" hidden>
+      <div class="campaign-hero">
+        <svg class="campaign-hero-art" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <defs>
+            <linearGradient id="heroSky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#c9b583"/>
+              <stop offset="42%" stop-color="#d8b66d"/>
+              <stop offset="100%" stop-color="#6f8057"/>
+            </linearGradient>
+            <radialGradient id="heroSun" cx="72%" cy="20%" r="45%">
+              <stop offset="0%" stop-color="#ffe8b2" stop-opacity=".95"/>
+              <stop offset="45%" stop-color="#f3bf6a" stop-opacity=".32"/>
+              <stop offset="100%" stop-color="#f3bf6a" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="heroMeadow" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#475d25"/>
+              <stop offset="100%" stop-color="#1d2710"/>
+            </linearGradient>
+            <linearGradient id="heroTreeDark" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#354a1b"/>
+              <stop offset="100%" stop-color="#14200d"/>
+            </linearGradient>
+            <linearGradient id="heroTreeGold" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#858f36"/>
+              <stop offset="100%" stop-color="#2e3b18"/>
+            </linearGradient>
+          </defs>
+          <rect width="1600" height="900" fill="url(#heroSky)"/>
+          <rect width="1600" height="900" fill="url(#heroSun)"/>
+          <circle cx="1180" cy="210" r="74" fill="#ffe8b2" opacity=".55"/>
+          <path d="M0 500 L220 320 L410 480 L610 300 L820 500 L1040 330 L1260 500 L1420 360 L1600 520 L1600 900 L0 900 Z" fill="#7b7a4d" opacity=".42"/>
+          <path d="M0 560 L180 430 L350 540 L560 380 L790 560 L1010 420 L1240 570 L1440 440 L1600 580 L1600 900 L0 900 Z" fill="#5b6238" opacity=".75"/>
+          <g fill="#b9a777" opacity=".55">
+            <rect x="930" y="360" width="26" height="170" rx="4"/>
+            <rect x="914" y="342" width="58" height="26" rx="4"/>
+            <polygon points="943,300 910,342 976,342"/>
+            <rect x="1010" y="390" width="20" height="140" rx="3"/>
+            <polygon points="1020,340 998,390 1042,390"/>
+          </g>
+          <ellipse cx="1160" cy="640" rx="520" ry="180" fill="#c49b4b" opacity=".28"/>
+          <g fill="url(#heroTreeDark)">
+            <circle cx="120" cy="350" r="150"/>
+            <circle cx="260" cy="300" r="120"/>
+            <circle cx="20" cy="500" r="140"/>
+            <circle cx="360" cy="420" r="95"/>
+          </g>
+          <g fill="url(#heroTreeGold)" opacity=".85">
+            <circle cx="205" cy="365" r="66"/>
+            <circle cx="70" cy="420" r="58"/>
+            <circle cx="315" cy="350" r="45"/>
+          </g>
+          <g fill="url(#heroTreeDark)">
+            <circle cx="1460" cy="280" r="170"/>
+            <circle cx="1580" cy="440" r="150"/>
+            <circle cx="1340" cy="380" r="90"/>
+          </g>
+          <g fill="url(#heroTreeGold)" opacity=".8">
+            <circle cx="1395" cy="315" r="55"/>
+            <circle cx="1490" cy="190" r="50"/>
+          </g>
+          <path d="M0 710 Q260 630 520 715 T1020 700 T1600 690 L1600 900 L0 900 Z" fill="url(#heroMeadow)"/>
+          <path d="M0 800 Q320 730 660 810 T1600 790 L1600 900 L0 900 Z" fill="#18210e" opacity=".75"/>
+          <g fill="#f8df9d" opacity=".65">
+            <circle cx="520" cy="430" r="3"/><circle cx="650" cy="510" r="2"/><circle cx="780" cy="360" r="2.5"/>
+            <circle cx="880" cy="610" r="3"/><circle cx="1150" cy="460" r="2"/><circle cx="1280" cy="560" r="2.5"/>
+            <circle cx="490" cy="620" r="2"/><circle cx="1010" cy="320" r="2"/>
+          </g>
+        </svg>
+        <div class="campaign-hero-top">
+          <button class="campaign-back" id="campaignBackBtn" type="button">← 返回战役列表</button>
+          <button class="campaign-notes-btn" id="campaignNotesBtn" type="button" title="打开全局笔记总览">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 4.5h11.5L19 7v12.5H5z"/><path d="M8 9h8M8 13h8M8 17h5"/>
+            </svg>
+            全局笔记
+          </button>
+          <button class="campaign-notes-btn campaign-settings-btn" id="campaignSettingsBtn" type="button" title="战役设置">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-2.83 2.83-.06-.06a1.7 1.7 0 0 0-1.88-.34 1.7 1.7 0 0 0-1.03 1.56V21h-4v-.09A1.7 1.7 0 0 0 9 19.37a1.7 1.7 0 0 0-1.88.34l-.06.06-2.83-2.83.06-.06A1.7 1.7 0 0 0 4.63 15 1.7 1.7 0 0 0 3.07 14H3v-4h.09A1.7 1.7 0 0 0 4.63 9a1.7 1.7 0 0 0-.34-1.88l-.06-.06 2.83-2.83.06.06A1.7 1.7 0 0 0 9 4.63 1.7 1.7 0 0 0 10 3.07V3h4v.09A1.7 1.7 0 0 0 15 4.63a1.7 1.7 0 0 0 1.88-.34l.06-.06 2.83 2.83-.06.06A1.7 1.7 0 0 0 19.37 9 1.7 1.7 0 0 0 20.93 10H21v4h-.07A1.7 1.7 0 0 0 19.4 15Z"/>
+            </svg>
+            战役设置
+          </button>
+        </div>
+        <div class="campaign-hero-body">
+          <div class="campaign-world-label" id="campaignRulePill">D&amp;D 5E 2024（5R）</div>
+          <h1 class="campaign-title" id="campaignTitle">战役名称</h1>
+          <div class="campaign-intro" id="campaignIntro">暂无背景故事</div>
+        </div>
+      </div>
+      <div class="campaign-content">
+        <section class="campaign-timeline-section" aria-label="会话时间线">
+          <div class="session-timeline" id="sessionTimeline"></div>
+        </section>
+        <div class="campaign-lower-grid">
+          <div class="campaign-left-col">
+            <div class="campaign-host-row">
+              <div class="campaign-host-info">
+                <div class="campaign-host-avatar" id="campaignHostAvatar">巡</div>
+                <div>
+                  <div class="campaign-host-label">主持人</div>
+                  <div class="campaign-host-name" id="campaignHostName">巡天流星</div>
+                </div>
+              </div>
+              <button class="campaign-host-action" id="campaignAddLocationBtn" type="button">+ 添加游戏地点</button>
+              <div class="campaign-location-editor" id="campaignLocationEditor" hidden>
+                <input class="campaign-location-input" id="campaignLocationInput" type="text" maxlength="60" placeholder="输入游戏地点，例如：宛州 · 北邙隐棚" />
+                <button class="campaign-location-confirm" id="campaignLocationConfirmBtn" type="button">确认</button>
+                <button class="campaign-location-cancel" id="campaignLocationCancelBtn" type="button">取消</button>
+              </div>
+            </div>
+            <section class="campaign-section campaign-story-card">
+              <div class="campaign-section-head">
+                <h2>背景故事</h2>
+              </div>
+              <p class="campaign-story-text" id="campaignStoryText">暂无背景故事。</p>
+            </section>
+          </div>
+          <section class="campaign-party-section">
+            <div class="campaign-party-head">
+              <h2>队伍</h2>
+              <div class="campaign-party-actions">
+                <button class="campaign-party-new" id="campaignNewCharacterBtn" type="button">+ 新建角色卡</button>
+                <button class="campaign-invite-btn" id="campaignInviteBtn" type="button" title="复制 PL 邀请链接">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><path d="M18 8v6M15 11h6"/></svg>
+                  邀请
+                </button>
+              </div>
+            </div>
+            <p class="party-empty" id="partyEmpty" hidden>还没有角色卡，先为队伍创建第一名角色。</p>
+            <div class="party-grid" id="partyGrid"></div>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <!-- 新建 / 编辑角色卡 -->
+    <section class="view character-view" id="characterView" aria-label="角色卡编辑" hidden>
+      <div class="character-topbar">
+        <div class="character-topbar-left">
+          <button class="character-back" id="characterBackBtn" type="button">← 返回战役</button>
+          <div>
+            <div class="character-kicker" id="characterKicker">新建角色卡</div>
+            <h1 class="character-page-title" id="characterPageTitle">新建角色卡</h1>
+          </div>
+        </div>
+        <div class="character-topbar-actions">
+          <span class="character-rule-pill" id="characterRulePill">D&amp;D 5E 2024（5R）</span>
+          <button class="detail-back" id="charExportBtn" type="button">导出角色卡</button>
+          <button class="detail-back" id="charImportBtn" type="button">导入角色卡</button>
+          <input type="file" id="charImportInput" accept="application/json,.json" hidden />
+          <button class="btn-primary" id="characterSaveBtn" type="button">保存角色卡</button>
+        </div>
+      </div>
+
+      <div class="sheet-shell">
+        <div class="sheet-header">
+          <div class="sheet-portrait-wrap">
+            <button type="button" class="sheet-portrait" id="sheetPortrait" title="点击上传角色立绘">
+              <span id="sheetPortraitInitial">?</span>
+              <img id="sheetPortraitImg" alt="角色立绘" hidden />
+            </button>
+            <div class="sheet-portrait-actions">
+              <button type="button" class="sheet-image-btn" id="charImagePickBtn">上传立绘</button>
+              <button type="button" class="sheet-image-btn" id="charImageRemoveBtn" hidden>移除</button>
+            </div>
+            <input type="file" id="charImageInput" accept="image/*" hidden />
+          </div>
+          <div class="sheet-identity">
+            <input class="sheet-name-input" id="charName" type="text" maxlength="30" placeholder="角色名称" />
+            <div class="sheet-identity-row">
+              <label>玩家<input id="charPlayer" type="text" maxlength="20" placeholder="玩家名" /></label>
+              <label>等级<input id="charLevel" type="number" min="1" max="20" value="1" /></label>
+              <label>种族<input id="charRace" type="text" maxlength="20" placeholder="例如：人类" /></label>
+              <label>性别<input id="charGender" type="text" maxlength="10" placeholder="例如：女" /></label>
+              <label>阵营<input id="charAlignment" type="text" maxlength="20" placeholder="例如：中立善良" /></label>
+              <label>职业<input id="charClass" type="text" maxlength="20" placeholder="例如：战士" /></label>
+              <label>子职业<input id="charSubclass" type="text" maxlength="20" placeholder="例如：冠军勇士" /></label>
+              <label>信仰<input id="charDeity" type="text" maxlength="20" placeholder="例如：无" /></label>
+            </div>
+          </div>
+          <div class="sheet-header-badge" id="sheetRuleBadge">D&amp;D 5E 2024（5R）</div>
+        </div>
+
+        <div class="sheet-tabs" role="tablist" aria-label="角色卡页签">
+          <button class="sheet-tab active" data-tab="basic" type="button">基础信息</button>
+          <button class="sheet-tab" data-tab="background" id="charTabBackground" type="button">背景故事</button>
+          <button class="sheet-tab" data-tab="notes" id="charTabNotes" type="button">笔记</button>
+        </div>
+
+        <div class="sheet-tab-panel" data-panel="basic">
+        <div class="sheet-grid">
+          <div class="sheet-col sheet-col-abilities">
+            <div class="ability-card">
+              <span class="ability-name">力量 STR</span>
+              <input class="ability-score-input" id="charStr" type="number" min="1" max="30" value="10" />
+              <div class="ability-bonuses">
+                <span class="ability-mod" id="modStr">检定 +0</span>
+                <label class="ability-save"><input type="checkbox" class="save-check" data-save="str" />豁免<span class="ability-save-total" data-save-total="str">+0</span></label>
+              </div>
+            </div>
+            <div class="ability-card">
+              <span class="ability-name">敏捷 DEX</span>
+              <input class="ability-score-input" id="charDex" type="number" min="1" max="30" value="10" />
+              <div class="ability-bonuses">
+                <span class="ability-mod" id="modDex">检定 +0</span>
+                <label class="ability-save"><input type="checkbox" class="save-check" data-save="dex" />豁免<span class="ability-save-total" data-save-total="dex">+0</span></label>
+              </div>
+            </div>
+            <div class="ability-card">
+              <span class="ability-name">体质 CON</span>
+              <input class="ability-score-input" id="charCon" type="number" min="1" max="30" value="10" />
+              <div class="ability-bonuses">
+                <span class="ability-mod" id="modCon">检定 +0</span>
+                <label class="ability-save"><input type="checkbox" class="save-check" data-save="con" />豁免<span class="ability-save-total" data-save-total="con">+0</span></label>
+              </div>
+            </div>
+            <div class="ability-card">
+              <span class="ability-name">智力 INT</span>
+              <input class="ability-score-input" id="charInt" type="number" min="1" max="30" value="10" />
+              <div class="ability-bonuses">
+                <span class="ability-mod" id="modInt">检定 +0</span>
+                <label class="ability-save"><input type="checkbox" class="save-check" data-save="int" />豁免<span class="ability-save-total" data-save-total="int">+0</span></label>
+              </div>
+            </div>
+            <div class="ability-card">
+              <span class="ability-name">感知 WIS</span>
+              <input class="ability-score-input" id="charWis" type="number" min="1" max="30" value="10" />
+              <div class="ability-bonuses">
+                <span class="ability-mod" id="modWis">检定 +0</span>
+                <label class="ability-save"><input type="checkbox" class="save-check" data-save="wis" />豁免<span class="ability-save-total" data-save-total="wis">+0</span></label>
+              </div>
+            </div>
+            <div class="ability-card">
+              <span class="ability-name">魅力 CHA</span>
+              <input class="ability-score-input" id="charCha" type="number" min="1" max="30" value="10" />
+              <div class="ability-bonuses">
+                <span class="ability-mod" id="modCha">检定 +0</span>
+                <label class="ability-save"><input type="checkbox" class="save-check" data-save="cha" />豁免<span class="ability-save-total" data-save-total="cha">+0</span></label>
+              </div>
+            </div>
+          </div>
+
+          <div class="sheet-col sheet-col-main">
+            <div class="sheet-stat-row">
+              <div class="sheet-stat-card">
+                <span>护甲等级 AC</span>
+                <input id="charAc" type="number" min="0" max="99" value="10" />
+              </div>
+              <div class="sheet-stat-card">
+                <span>先攻</span>
+                <strong id="sheetInitiative">+0</strong>
+              </div>
+              <div class="sheet-stat-card">
+                <span>速度（尺）</span>
+                <input id="charSpeed" type="number" min="0" max="999" value="30" />
+              </div>
+            </div>
+
+            <div class="sheet-block">
+              <div class="sheet-block-title">生命值</div>
+              <div class="sheet-hp-row">
+                <label>当前<input id="charCurrentHp" type="number" min="0" max="9999" value="10" /></label>
+                <span>/</span>
+                <label>上限<input id="charMaxHp" type="number" min="1" max="9999" value="10" /></label>
+                <div class="sheet-hp-bar" aria-hidden="true"><i id="sheetHpBar"></i></div>
+              </div>
+            </div>
+
+            <div class="sheet-block">
+              <div class="sheet-block-title">技能与熟练</div>
+              <div class="skill-groups" id="charSkillGroups"></div>
+              <div class="tool-skill-row">
+                <span class="tool-skill-label">工具技能</span>
+                <input class="tool-skill-input" id="charTools" type="text" maxlength="120" placeholder="例如：珠宝匠工具" />
+              </div>
+            </div>
+          </div>
+
+          <div class="sheet-col sheet-col-side">
+            <div class="sheet-block persona-block">
+              <div class="persona-grid">
+                <label class="persona-field">个性<textarea id="charPersonality" placeholder="角色个性……"></textarea></label>
+                <label class="persona-field">理念<textarea id="charIdeals" placeholder="角色理念……"></textarea></label>
+                <label class="persona-field">羁绊<textarea id="charBonds" placeholder="角色羁绊……"></textarea></label>
+                <label class="persona-field">缺陷<textarea id="charFlaws" placeholder="角色缺陷……"></textarea></label>
+              </div>
+            </div>
+            <div class="sheet-block sheet-equipment-block">
+              <div class="sheet-block-title">装备</div>
+              <div class="equipment-scroll">
+                <table class="equipment-table" id="charEquipmentTable"></table>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="traits-grid">
+          <div class="sheet-block trait-block">
+            <div class="sheet-block-title">种族能力</div>
+            <div class="feature-list" id="charRaceFeatures"></div>
+          </div>
+          <div class="sheet-block trait-block trait-scroll">
+            <div class="sheet-block-title">职业能力</div>
+            <div class="feature-list" id="charClassFeatures"></div>
+          </div>
+          <div class="sheet-block trait-block trait-scroll">
+            <div class="sheet-block-title">专长</div>
+            <div class="feature-list" id="charFeatFeatures"></div>
+          </div>
+        </div>
+        <textarea id="charFeatures" hidden></textarea>
+        </div>
+
+        <div class="sheet-tab-panel" data-panel="background" hidden>
+          <div class="sheet-block sheet-background-story">
+            <div class="sheet-block-title">背景故事</div>
+            <textarea id="charBackground" placeholder="角色背景故事……"></textarea>
+          </div>
+        </div>
+
+        <div class="sheet-tab-panel" data-panel="notes" hidden>
+          <div class="sheet-block notes-block">
+            <div class="notes-head">
+              <div class="sheet-block-title">角色笔记</div>
+            </div>
+            <textarea id="charNotes" class="notes-textarea" placeholder="记录角色笔记、线索、待办……"></textarea>
+            <div class="notes-foot"><span id="notesSaveHint">笔记会随角色卡一起保存</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DM 跑团笔记 -->
+    <section class="view notes-view" id="notesView" aria-label="跑团笔记" hidden>
+      <div class="notes-topbar">
+        <button class="campaign-back" id="notesBackBtn" type="button">← 返回战役</button>
+        <div class="notes-title-group">
+          <div class="notes-kicker">DM 笔记</div>
+          <h1 class="notes-heading">跑团笔记总览</h1>
+        </div>
+        <span class="notes-campaign-pill" id="notesCampaignPill">当前战役</span>
+      </div>
+
+      <div class="notes-shell">
+        <aside class="notes-overview" aria-label="笔记总览">
+          <div class="notes-overview-head">
+            <div class="sheet-block-title">笔记总览</div>
+            <span class="notes-overview-count" id="notesOverviewCount"></span>
+          </div>
+          <div class="notes-overview-scroll" id="notesOverviewList"></div>
+        </aside>
+
+        <section class="notes-editor-panel" aria-label="笔记编辑区">
+          <div class="notes-panel-head">
+            <div>
+              <div class="notes-panel-kicker" id="notesPanelKicker">全局笔记</div>
+              <h2 class="notes-panel-title" id="notesPanelTitle">战役的设定、伏笔与待办</h2>
+              <p class="notes-panel-sub" id="notesPanelSub">保存在当前战役下，所有会话共用。</p>
+            </div>
+            <div class="notes-panel-actions">
+              <button class="detail-back" id="notesDraftBtn" type="button">保存草稿</button>
+              <button class="btn-primary" id="notesSaveBtn" type="button">保存</button>
+            </div>
+          </div>
+          <div class="notes-status-row">
+            <span class="notes-status-badge" id="notesStatusBadge">未保存</span>
+            <span id="notesSaveStatus">尚未保存</span>
+          </div>
+          <textarea class="notes-editor" id="notesEditor" placeholder="写下这一场或整场战役的设定、线索、伏笔、待办……"></textarea>
+          <div class="notes-foot">
+            <span>可先保存草稿继续修改，确认后再正式保存。</span>
+            <span id="notesWordCount">0 字</span>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- 资料库：5E不全书 × 5etools -->
+    <section class="view rules-view encyclopedia-view" id="rulesView" aria-label="资料库" hidden>
+      <div class="module-topbar">
+        <div>
+          <div class="notes-kicker">DM / PL 资料库</div>
+          <h1 class="notes-heading">资料库</h1>
+        </div>
+        <span class="notes-campaign-pill" id="encyclopediaStats">5E不全书 · 5etools</span>
+      </div>
+      <div class="rules-toolbar encyclopedia-toolbar">
+        <div class="segmented" id="encyclopediaSourceTabs" role="tablist" aria-label="资料库数据源">
+          <button class="segmented-btn active" type="button" data-source="buwu">5E不全书</button>
+          <button class="segmented-btn" type="button" data-source="tools">5etools</button>
+          <button class="segmented-btn" type="button" data-source="mine">我的资料</button>
+        </div>
+        <input class="field-input rules-search" id="rulesSearchInput" type="search" placeholder="搜索当前资料库，例如：火球术、Fireball、倒地、Blinded……" />
+        <div class="library-user-actions" id="libraryUserActions" hidden>
+          <button class="detail-back" id="libraryNewFolderBtn" type="button">新建文件夹</button>
+          <button class="detail-back" id="libraryImportBtn" type="button">导入资料</button>
+          <button class="detail-back" id="libraryRenameBtn" type="button">重命名</button>
+          <button class="detail-back settings-delete-btn" id="libraryDeleteBtn" type="button">删除</button>
+          <input type="file" id="libraryImportInput" accept=".html,.htm,.txt,.md,.markdown,.json,.css,.js" multiple hidden />
+        </div>
+      </div>
+      <div class="encyclopedia-shell" id="encyclopediaShell">
+        <aside class="encyclopedia-nav" aria-label="资料库分类">
+          <div class="encyclopedia-nav-head">
+            <span id="encyclopediaNavHead">目录</span>
+            <select class="encyclopedia-lang-select" id="encyclopediaLanguageSelect" aria-label="5etools 内容语言" title="5etools 内容语言">
+              <option value="zh">中文</option>
+              <option value="en">English</option>
+            </select>
+            <select class="encyclopedia-lang-select encyclopedia-version-select" id="encyclopediaBuwuVersionSelect" aria-label="5E不全书版本" title="5E不全书版本" hidden>
+              <option value="dnd5e-2014">5E 2014</option>
+              <option value="dnd5e-2024">5E 2024</option>
+            </select>
+          </div>
+          <div class="encyclopedia-category-list" id="encyclopediaCategoryList"></div>
+        </aside>
+        <section class="encyclopedia-results" aria-label="资料库条目列表">
+          <div class="encyclopedia-results-head"><span id="encyclopediaResultCount">0 条</span></div>
+          <div class="encyclopedia-result-list" id="rulesList"></div>
+          <p class="rules-empty" id="rulesEmpty" hidden>没有匹配的资料库条目。</p>
+        </section>
+        <article class="encyclopedia-reader" aria-label="资料库阅读区">
+          <div class="encyclopedia-reader-empty" id="encyclopediaReaderEmpty">从左侧选择一个条目查看正文。</div>
+          <div class="encyclopedia-article" id="encyclopediaArticle" hidden>
+            <div class="encyclopedia-article-meta">
+              <span id="encyclopediaArticleSource"></span>
+              <span id="encyclopediaArticleCategory"></span>
+              <span id="encyclopediaArticleMeta"></span>
+            </div>
+            <h2 id="encyclopediaArticleTitle"></h2>
+            <div class="encyclopedia-article-body" id="encyclopediaArticleBody"></div>
+            <div class="encyclopedia-article-extra" id="encyclopediaArticleExtra"></div>
+          </div>
+          <iframe class="encyclopedia-frame" id="encyclopediaFrame" title="资料库页面" hidden></iframe>
+        </article>
+      </div>
+    </section>
+
+    <!-- 遭遇与战斗 -->
+    <section class="view combat-view" id="combatView" aria-label="遭遇与战斗" hidden>
+      <div class="module-topbar">
+        <div>
+          <div class="notes-kicker">战役会话 · DM 工具</div>
+          <h1 class="notes-heading">遭遇与战斗</h1>
+        </div>
+        <button class="campaign-back" id="combatBackBtn" type="button">← 返回战役</button>
+        <span class="notes-campaign-pill" id="combatCampaignPill">当前战役</span>
+      </div>
+      <div class="combat-toolbar">
+        <label for="encounterSelect">遭遇</label>
+        <select id="encounterSelect"></select>
+        <button class="detail-back" id="encounterNewBtn" type="button">新建遭遇</button>
+        <button class="detail-back" id="encounterDeleteBtn" type="button">删除遭遇</button>
+        <span class="combat-round" id="combatRoundInfo">第 1 轮</span>
+        <button class="detail-back" id="encounterNextTurnBtn" type="button">下一回合</button>
+        <button class="btn-primary" id="encounterRollInitBtn" type="button">掷先攻</button>
+      </div>
+      <div class="combat-shell">
+        <section class="combat-panel">
+          <div class="combat-panel-head">
+            <h2>参战者</h2>
+            <span class="combat-hint">按先攻从高到低排序</span>
+          </div>
+          <form class="combatant-form" id="combatantForm">
+            <input id="combatantNameInput" type="text" maxlength="30" placeholder="名称，例如：风北辰 / 地精 1" />
+            <input id="combatantInitInput" type="number" min="-20" max="40" placeholder="先攻调整" />
+            <input id="combatantHpInput" type="number" min="1" max="9999" value="10" placeholder="HP" />
+            <input id="combatantAcInput" type="number" min="0" max="99" value="10" placeholder="AC" />
+            <button class="btn-primary" type="submit">加入</button>
+          </form>
+          <div class="combatant-list" id="combatantList"></div>
+          <p class="combat-empty" id="combatantEmpty" hidden>还没有参战者，先在上方加入。</p>
+        </section>
+        <aside class="combat-side">
+          <section class="combat-panel">
+            <div class="combat-panel-head"><h2>掷骰</h2></div>
+            <div class="dice-row" id="diceButtons">
+              <button type="button" class="dice-btn" data-dice="4">d4</button>
+              <button type="button" class="dice-btn" data-dice="6">d6</button>
+              <button type="button" class="dice-btn" data-dice="8">d8</button>
+              <button type="button" class="dice-btn" data-dice="10">d10</button>
+              <button type="button" class="dice-btn" data-dice="12">d12</button>
+              <button type="button" class="dice-btn" data-dice="20">d20</button>
+              <button type="button" class="dice-btn" data-dice="100">d100</button>
+            </div>
+            <div class="dice-controls">
+              <label for="diceModifierInput">调整值</label>
+              <input id="diceModifierInput" type="number" value="0" min="-99" max="99" />
+              <button class="btn-primary" id="diceRollBtn" type="button">掷骰</button>
+            </div>
+            <div class="dice-result" id="diceResult">等待掷骰</div>
+          </section>
+          <section class="combat-panel">
+            <div class="combat-panel-head"><h2>战斗记录</h2></div>
+            <div class="combat-log" id="combatLog"></div>
+          </section>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <div class="story-modal" id="storyModal" role="dialog" aria-modal="true" aria-label="战役背景故事" hidden>
+    <div class="story-dialog">
+      <div class="story-dialog-head">
+        <h2 class="story-dialog-title" id="storyModalTitle">战役名称</h2>
+        <button class="detail-back" id="storyClose" type="button">关闭</button>
+      </div>
+      <div class="detail-badges">
+        <span class="detail-badge" id="storyModalRules">D&amp;D 5E 2024（5R）</span>
+        <span class="detail-badge" id="storyModalTime">刚刚创建</span>
+      </div>
+      <p class="story-dialog-text" id="storyModalText">暂无背景故事。</p>
+    </div>
+  </div>
+
+  <div class="session-modal" id="sessionModal" role="dialog" aria-modal="true" aria-label="会话编辑" hidden>
+    <div class="session-dialog">
+      <div class="session-dialog-head">
+        <h2 class="session-dialog-title" id="sessionModalTitle">添加会话</h2>
+        <button class="detail-back" id="sessionCloseBtn" type="button">关闭</button>
+      </div>
+      <label class="field-label" for="sessionTimeInput">会话时间</label>
+      <input class="field-input" id="sessionTimeInput" type="datetime-local" />
+      <label class="field-label" for="sessionLocationInput">地点（可选）</label>
+      <input class="field-input" id="sessionLocationInput" type="text" maxlength="60" placeholder="本次开团地点，每次会话可不同" />
+      <label class="field-label" for="sessionTitleInput">会话名称（可选）</label>
+      <input class="field-input" id="sessionTitleInput" type="text" maxlength="40" placeholder="例如：启程之夜" />
+      <label class="field-label" for="sessionNoteInput">备注（可选）</label>
+      <textarea class="field-input" id="sessionNoteInput" maxlength="300" placeholder="本次开团的地点、准备事项……"></textarea>
+      <label class="field-label" for="sessionLogInput">会话日志（可选）</label>
+      <textarea class="field-input session-long-input" id="sessionLogInput" maxlength="4000" placeholder="本场发生的经过、关键裁定、重要结果……"></textarea>
+      <label class="field-label" for="sessionRecapInput">玩家回顾 / Recap（可选）</label>
+      <textarea class="field-input session-long-input" id="sessionRecapInput" maxlength="4000" placeholder="给玩家看的本节回顾，可稍后补写……"></textarea>
+      <div class="session-dialog-actions">
+        <button class="btn-ghost session-delete" id="sessionDeleteBtn" type="button" hidden>删除会话</button>
+        <button class="detail-back session-notes-btn" id="sessionOpenNotesBtn" type="button" hidden>打开会话笔记</button>
+        <button class="detail-back session-notes-btn" id="sessionCombatBtn" type="button" hidden>遭遇与战斗</button>
+        <div class="session-dialog-right">
+          <button class="detail-back" id="sessionCancelBtn" type="button">取消</button>
+          <button class="btn-primary" id="sessionSaveBtn" type="button">保存会话</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="session-modal settings-modal" id="settingsModal" role="dialog" aria-modal="true" aria-label="战役设置" hidden>
+    <div class="session-dialog settings-dialog">
+      <div class="session-dialog-head">
+        <h2 class="session-dialog-title">战役设置</h2>
+        <button class="detail-back" id="settingsCloseBtn" type="button">关闭</button>
+      </div>
+      <label class="field-label" for="settingsName">战役名称</label>
+      <input class="field-input" id="settingsName" type="text" maxlength="60" />
+      <label class="field-label" for="settingsRules">规则版本</label>
+      <select class="field-input" id="settingsRules">
+        <option value="dnd5e-2014">D&amp;D 5E 2014</option>
+        <option value="dnd5e-2024">D&amp;D 5E 2024（5R）</option>
+      </select>
+      <p class="field-hint">修改规则版本会影响后续角色卡与规则内容；已有内容时需要二次确认。</p>
+      <label class="field-label" for="settingsBackground">背景故事</label>
+      <textarea class="field-input settings-background" id="settingsBackground" maxlength="4000"></textarea>
+      <div class="settings-danger">
+        <div>
+          <div class="settings-danger-title">归档与删除</div>
+          <p class="field-hint">归档后战役从默认列表隐藏，可在「已归档」中恢复。删除会同时移除该战役的角色、会话、笔记与遭遇。</p>
+        </div>
+        <div class="settings-danger-actions">
+          <button class="detail-back" id="settingsArchiveBtn" type="button">归档战役</button>
+          <button class="detail-back settings-delete-btn" id="settingsDeleteBtn" type="button">删除战役</button>
+        </div>
+      </div>
+      <div class="session-dialog-actions">
+        <div class="session-dialog-right">
+          <button class="detail-back" id="settingsCancelBtn" type="button">取消</button>
+          <button class="btn-primary" id="settingsSaveBtn" type="button">保存设置</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 账号管理弹层 -->
+  <div class="account-popover" id="accountPopover" role="dialog" aria-label="账号管理" hidden>
+    <div class="account-head">
+      <div class="account-avatar-lg" id="accountAvatarLarge">巡</div>
+      <div>
+        <p class="account-name" id="accountNameText">巡天流星</p>
+        <p class="account-role">DM · 本地测试账号</p>
+      </div>
+    </div>
+    <p class="account-section-label">账号管理</p>
+    <input class="account-input" id="accountNameInput" type="text" maxlength="20" placeholder="显示名称" />
+    <div class="account-actions">
+      <span class="account-note" style="margin:0;">仅保存在当前浏览器</span>
+      <button class="account-save" id="accountSaveBtn" type="button">保存</button>
+    </div>
+    <p class="account-note">当前为测试页，账号系统尚未接入；后续可在此扩展个人信息、偏好设置与退出登录。</p>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="app-core.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

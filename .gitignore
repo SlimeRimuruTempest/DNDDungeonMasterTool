@@ -1,0 +1,12 @@
+node_modules/
+tools/
+tmp/
+documents/
+homebrew/
+*.log
+prototype/_*
+prototype/data/
+prototype/library/
+__pycache__/
+.DS_Store
+Thumbs.db
