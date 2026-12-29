@@ -59,6 +59,7 @@ node scripts\smoke-test.cjs
 
 ## 资料库数据说明
 
+- 完整的第三方资料准备、更新和版权说明见 [THIRD_PARTY_DATA.md](THIRD_PARTY_DATA.md)。
 - 本仓库只包含应用源码、脚本、配置和文档；`prototype/data/`、`prototype/library/` 中的第三方资料体积较大且版权归原作者所有，不纳入 Git，需要在本地运行数据生成脚本或自行放置后使用。
 - 5E 不全书 2014：来自 `DND5eChm` 体系的不全书 CHM 解压页面，内置于 `prototype/library/5e-buwu/`。
 - 5E 不全书 2024：由 `scripts/fetch-5e2024.cjs` 从 <https://5echm.kagangtuya.top/> 抓取并生成，内置于 `prototype/library/5e-2024/`。
